@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffe7ef" />
+  <title>A Little Love Letter</title>
+  <style>
+    :root {
+      --ink: #63485f;
+      --pink: #f28eae;
+      --deep-pink: #d95f8c;
+      --cream: #fffaf5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px 14px;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 83% 76%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+        linear-gradient(135deg, #fff1f4 0%, #ffe5ed 48%, #fce9ff 100%);
+      overflow-x: hidden;
+    }
+
+    .page {
+      width: min(100%, 980px);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: #bd7896;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .23em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #9d5879;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      text-shadow: 0 3px 0 rgba(255,255,255,.7);
+    }
+
+    .subtitle {
+      margin: 9px 0 19px;
+      color: #a77a91;
+      font-size: .98rem;
+    }
+
+    .game-card {
+      position: relative;
+      padding: clamp(8px, 1.7vw, 16px);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 28px;
+      background: rgba(255,255,255,.48);
+      box-shadow: 0 22px 60px rgba(174, 106, 139, .16), inset 0 1px 0 #fff;
+      backdrop-filter: blur(8px);
+    }
+
+    .canvas-wrap {
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 20px;
+      background: #fff0f3;
+      box-shadow: inset 0 2px 12px rgba(172, 102, 133, .08);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 900 / 620;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .controls {
+      display: grid;
+      justify-items: center;
+      gap: 9px;
+      min-height: 94px;
+      padding: 17px 8px 4px;
+    }
+
+    .hint {
+      min-height: 20px;
+      margin: 0;
+      color: #a77991;
+      font-size: .92rem;
+      line-height: 1.4;
+    }
+
+    .choices {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      animation: pop-in .45s cubic-bezier(.2, 1.5, .4, 1) both;
+    }
+
+    .choices.visible { display: flex; }
+
+    button {
+      min-width: 132px;
+      min-height: 52px;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+      cursor: pointer;
+      box-shadow: 0 7px 0 rgba(119, 66, 95, .12), 0 12px 22px rgba(154, 91, 125, .16);
+      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #8b5c91;
+      outline-offset: 4px;
+    }
+
+    button:active { transform: translateY(3px) scale(.98); }
+
+    .yes-btn {
+      background: linear-gradient(135deg, #f58eb0, #dc6799);
+    }
+
+    .yes-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 9px 0 rgba(119, 66, 95, .10), 0 15px 25px rgba(154, 91, 125, .2);
+    }
+
+    .no-zone {
+      position: relative;
+      width: 210px;
+      height: 62px;
+      flex: 0 0 210px;
+    }
+
+    .no-btn {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      min-width: 112px;
+      min-height: 50px;
+      padding-inline: 18px;
+      background: linear-gradient(135deg, #b6a6c7, #9484aa);
+      white-space: nowrap;
+      transition: left .22s cubic-bezier(.2, .8, .2, 1), top .22s cubic-bezier(.2, .8, .2, 1), transform .16s ease;
+    }
+
+    .success {
+      display: none;
+      margin: 0;
+      color: #d45f91;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      animation: pop-in .5s cubic-bezier(.2, 1.5, .4, 1) both;
+    }
+
+    .success.visible { display: block; }
+
+    .footer-note {
+      margin: 14px 0 0;
+      color: #b18ba0;
+      font-size: .76rem;
+      letter-spacing: .04em;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(8px) scale(.88); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 18px 9px; }
+      .game-card { border-radius: 20px; }
+      .canvas-wrap { border-radius: 14px; }
+      .subtitle { font-size: .88rem; }
+      .controls { padding-top: 13px; }
+      .choices { gap: 6px; }
+      .no-zone { width: 172px; flex-basis: 172px; }
+      .no-btn { min-width: 104px; }
+      .yes-btn { min-width: 116px; padding-inline: 14px; }
+      button { font-size: .92rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="eyebrow">a tiny delivery from my heart</p>
+    <h1>Can u open the Little Love Letter For u</h1>
+    <p class="subtitle">There’s something special waiting inside this envelope. ♡</p>
+
+    <section class="game-card" aria-label="Interactive love letter game">
+      <div class="canvas-wrap">
+        <canvas id="scene" width="900" height="620" aria-label="A pink envelope, floating hearts, and a bow and arrow. Press and hold to aim, then release to shoot the envelope."></canvas>
+      </div>
+
+      <div class="controls">
+        <p class="hint" id="hint" aria-live="polite">Press and hold to aim at the envelope, then let go to send your letter. ♡</p>
+        <div class="choices" id="choices" aria-label="Choose your answer">
+          <button class="yes-btn" id="yesButton" type="button">YES! ♥</button>
+          <div class="no-zone" id="noZone">
+            <button class="no-btn" id="noButton" type="button">NO 🙈</button>
+          </div>
+        </div>
+        <p class="success" id="success" aria-live="polite">wee?? seryosooooo, yeheyyyyyy</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const hint = document.getElementById("hint");
+      const choices = document.getElementById("choices");
+      const yesButton = document.getElementById("yesButton");
+      const noButton = document.getElementById("noButton");
+      const noZone = document.getElementById("noZone");
+      const success = document.getElementById("success");
+
+      const W = 900;
+      const H = 620;
+      const bow = { x: 190, y: 490 };
+      const envelope = { x: 330, y: 350, w: 320, h: 190 };
+      const pointer = { x: 490, y: 435 };
+      const hearts = [];
+      const particles = [];
+      let charging = false;
+      let chargeStart = 0;
+      let projectile = null;
+      let revealStart = 0;
+      let revealProgress = 0;
+      let revealed = false;
+      let accepted = false;
+      let embeddedArrow = false;
+      let missMessageUntil = 0;
+      let audioContext = null;
+      let lastNoMove = 0;
+      let lastFrame = 0;
+
+      function fitCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", fitCanvas);
+      fitCanvas();
+
+      function getPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) * W / rect.width,
+          y: (event.clientY - rect.top) * H / rect.height
+        };
+      }
+
+      function audio() {
+        if (!audioContext) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          audioContext = new AudioCtor();
+        }
+        if (audioContext.state === "suspended") audioContext.resume();
+        return audioContext;
+      }
+
+      function playTone(frequency, start, duration, type = "sine", volume = 0.08, endFrequency = null) {
+        const ac = audio();
+        if (!ac) return;
+        const oscillator = ac.createOscillator();
+        const gain = ac.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        if (endFrequency) oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        oscillator.connect(gain);
+        gain.connect(ac.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.025);
+      }
+
+      function playArrowSound() {
+        const ac = audio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playTone(480, now, 0.24, "triangle", 0.055, 125);
+        playTone(180, now + 0.035, 0.16, "sine", 0.025, 75);
+      }
+
+      function playNoSound() {
+        const ac = audio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playTone(310, now, 0.12, "triangle", 0.045, 230);
+        playTone(220, now + 0.09, 0.14, "sine", 0.035, 165);
+      }
+
+      function playYesSound() {
+        const ac = audio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        notes.forEach((note, index) => {
+          const when = now + index * 0.105;
+          playTone(note, when, 0.34, index % 2 ? "sine" : "triangle", 0.055);
+          playTone(note * 1.5, when + 0.025, 0.22, "sine", 0.018);
+        });
+      }
+
+      function heartPath(x, y, size) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + size * 0.32);
+        ctx.bezierCurveTo(x - size * 0.72, y - size * 0.12, x - size * 0.48, y - size * 0.78, x, y - size * 0.35);
+        ctx.bezierCurveTo(x + size * 0.48, y - size * 0.78, x + size * 0.72, y - size * 0.12, x, y + size * 0.32);
+        ctx.closePath();
+      }
+
+      function addAmbientHearts() {
+        const colors = ["#f58eae", "#ffc0d2", "#dba6d5", "#f7b4c8", "#ffffff"];
+        const sides = [
+          { x: 80, y: 110, dx: 700, dy: 0 },
+          { x: 820, y: 120, dx: 0, dy: 380 },
+          { x: 90, y: 545, dx: 700, dy: 0 },
+          { x: 80, y: 130, dx: 0, dy: 370 }
+        ];
+        sides.forEach((side, sideIndex) => {
+          for (let i = 0; i < 7; i++) {
+            const t = (i + 0.5) / 7;
+            hearts.push({
+              x: side.x + side.dx * t + (sideIndex === 0 || sideIndex === 2 ? (Math.random() - .5) * 34 : 0),
+              y: side.y + side.dy * t + (sideIndex === 1 || sideIndex === 3 ? (Math.random() - .5) * 34 : 0),
+              size: 8 + Math.random() * 9,
+              phase: Math.random() * Math.PI * 2,
+              drift: 5 + Math.random() * 8,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              alpha: .52 + Math.random() * .35
+            });
+          }
+        });
+      }
+      addAmbientHearts();
+
+      function drawBackground(time) {
+        const gradient = ctx.createLinearGradient(0, 0, W, H);
+        gradient.addColorStop(0, "#fff4f5");
+        gradient.addColorStop(.52, "#ffeaf1");
+        gradient.addColorStop(1, "#f8eafa");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft pastel corner glows.
+        const glow1 = ctx.createRadialGradient(120, 110, 5, 120, 110, 260);
+        glow1.addColorStop(0, "rgba(255,255,255,.85)");
+        glow1.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = glow1;
+        ctx.fillRect(0, 0, 420, 360);
+
+        const glow2 = ctx.createRadialGradient(790, 490, 5, 790, 490, 270);
+        glow2.addColorStop(0, "rgba(255,255,255,.55)");
+        glow2.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = glow2;
+        ctx.fillRect(520, 220, 380, 400);
+
+        // Tiny twinkling stars.
+        for (let i = 0; i < 26; i++) {
+          const x = (i * 137 + 41) % W;
+          const y = (i * 83 + 72) % H;
+          const pulse = .25 + (Math.sin(time * .0015 + i) + 1) * .18;
+          ctx.fillStyle = `rgba(255,255,255,${pulse})`;
+          ctx.beginPath();
+          ctx.arc(x, y, i % 3 === 0 ? 2.2 : 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawFloatingHearts(time) {
+        hearts.forEach((heart, index) => {
+          const bob = Math.sin(time * .0012 + heart.phase) * heart.drift;
+          const sway = Math.cos(time * .0008 + heart.phase) * 4;
+          ctx.save();
+          ctx.globalAlpha = heart.alpha;
+          ctx.translate(heart.x + sway, heart.y + bob);
+          ctx.rotate(Math.sin(time * .0007 + index) * .14);
+          ctx.fillStyle = heart.color;
+          heartPath(0, 0, heart.size);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawEnvelope(time, progress) {
+        const x = envelope.x;
+        const y = envelope.y;
+        const w = envelope.w;
+        const h = envelope.h;
+        const p = Math.max(0, Math.min(1, progress));
+        const flapTip = 470 - 225 * p;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(162, 91, 124, .22)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 13;
+        ctx.fillStyle = "#f7a9c0";
+        roundedRect(x, y, w, h, 15);
+        ctx.fill();
+        ctx.restore();
+
+        // Back flap opens as the letter rises.
+        ctx.fillStyle = "#e982a7";
+        ctx.strokeStyle = "#d8759b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 4, y + 3);
+        ctx.lineTo(x + w / 2, flapTip);
+        ctx.lineTo(x + w - 4, y + 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // The note slides out of the envelope.
+        const paperY = 420 - 154 * easeOutCubic(p);
+        ctx.save();
+        ctx.shadowColor = "rgba(124, 74, 99, .13)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = "#fffdf8";
+        roundedRect(x + 42, paperY, w - 84, 158, 10);
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = "rgba(224, 160, 181, .55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + 67, paperY + 23);
+        ctx.lineTo(x + w - 67, paperY + 23);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + 67, paperY + 34);
+        ctx.lineTo(x + w - 105, paperY + 34);
+        ctx.stroke();
+
+        // Envelope front folds.
+        ctx.fillStyle = "#f6a0b9";
+        ctx.strokeStyle = "#d8759b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 3, y + 2);
+        ctx.lineTo(x + w / 2, y + 112);
+        ctx.lineTo(x + 3, y + h - 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x + w - 3, y + 2);
+        ctx.lineTo(x + w / 2, y + 112);
+        ctx.lineTo(x + w - 3, y + h - 3);
+        ctx.closePath();
+        ctx.fillStyle = "#f39ab5";
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x + 3, y + h - 3);
+        ctx.lineTo(x + w / 2, y + 112);
+        ctx.lineTo(x + w - 3, y + h - 3);
+        ctx.closePath();
+        ctx.fillStyle = "#f9b1c6";
+        ctx.fill();
+        ctx.stroke();
+
+        // Little wax seal.
+        if (p < .72) {
+          const sealAlpha = 1 - p * 1.3;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sealAlpha);
+          ctx.fillStyle = "#cf5f8b";
+          ctx.beginPath();
+          ctx.arc(x + w / 2, y + 112, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffeaf0";
+          heartPath(x + w / 2, y + 111, 17);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Open flap top edge and a few glints.
+        if (p > .25) {
+          ctx.save();
+          ctx.globalAlpha = p;
+          ctx.strokeStyle = "rgba(255,255,255,.8)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x + 7, y + 5);
+          ctx.lineTo(x + w / 2, flapTip);
+          ctx.lineTo(x + w - 7, y + 5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (p > .72) {
+          const catAlpha = Math.min(1, (p - .72) / .22);
+          ctx.save();
+          ctx.globalAlpha = catAlpha;
+          drawPixelCat(411, 324 - (1 - catAlpha) * 12, 7.2);
+          drawSpeechBubble(350, 208, time, catAlpha);
+          ctx.restore();
+        }
+
+        // A tiny stitched heart detail on the envelope corner.
+        ctx.save();
+        ctx.globalAlpha = .62;
+        ctx.fillStyle = "#fff0f5";
+        heartPath(x + w - 28, y + h - 25, 13);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function roundedRect(x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+      }
+
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+      function drawPixelCat(x, y, scale) {
+        // Each character is one pixel: K=outline, W=fur, P=inner ear, E=eye, R=blush.
+        const sprite = [
+          "....KKK........KKK....",
+          "...KKKKK......KKKKK...",
+          "..KKWWWKK....KKWWWKK..",
+          "..KKWWWKK....KKWWWKK..",
+          ".KKKKKKKKKKKKKKKKKKKK.",
+          ".KKKKKKKKKKKKKKKKKKKK.",
+          ".KKPKEKKKKKKKKKEKPKKK.",
+          ".KKKKKKKKKKKKKKKKKKKK.",
+          "..KKKKKRRKKRRKKKKKK...",
+          "...KKKKKKKKKKKKKKK....",
+          "....KKKKK..KKKKK......",
+          ".....KKKK..KKKK.......",
+          ".....KKKK..KKKK.......",
+          "......KKK..KKK........"
+        ];
+        const palette = {
+          K: "#60465f",
+          W: "#fffaf4",
+          P: "#f49bb9",
+          E: "#49384e",
+          R: "#f3a4b8"
+        };
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        sprite.forEach((row, rowIndex) => {
+          [...row].forEach((pixel, colIndex) => {
+            if (pixel === ".") return;
+            ctx.fillStyle = palette[pixel];
+            ctx.fillRect(Math.round(x + colIndex * scale), Math.round(y + rowIndex * scale), Math.ceil(scale), Math.ceil(scale));
+          });
+        });
+        // Tiny white eye glints and a pixel heart above one ear.
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x + 6 * scale, y + 5.8 * scale, scale * .8, scale * .8);
+        ctx.fillRect(x + 16 * scale, y + 5.8 * scale, scale * .8, scale * .8);
+        ctx.fillStyle = "#e875a0";
+        heartPath(x + 182, y + 9, 13);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSpeechBubble(x, y, time, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = "rgba(143, 90, 119, .12)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = "#fffefa";
+        roundedRect(x, y, 290, 76, 18);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "#e9a5bc";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + 76, y + 70);
+        ctx.lineTo(x + 88, y + 88);
+        ctx.lineTo(x + 105, y + 71);
+        ctx.closePath();
+        ctx.fillStyle = "#fffefa";
+        ctx.fill();
+        ctx.strokeStyle = "#e9a5bc";
+        ctx.stroke();
+        ctx.fillStyle = "#885c78";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 19px Trebuchet MS, sans-serif";
+        ctx.fillText("May chance ba?", x + 145, y + 39);
+        const sparkle = .55 + Math.sin(time * .006) * .25;
+        ctx.globalAlpha = alpha * sparkle;
+        ctx.fillStyle = "#f19bb7";
+        heartPath(x + 268, y + 15, 8);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBowAndAim(time) {
+        const dx = pointer.x - bow.x;
+        const dy = pointer.y - bow.y;
+        const length = Math.max(1, Math.hypot(dx, dy));
+        const ux = dx / length;
+        const uy = dy / length;
+        const angle = Math.atan2(uy, ux);
+        const heldFor = charging ? Math.min(1, (time - chargeStart) / 900) : 0;
+        const pull = heldFor * 29;
+        const stringX = bow.x - ux * pull;
+        const stringY = bow.y - uy * pull;
+
+        // Curved wooden bow.
+        const bowGradient = ctx.createLinearGradient(168, 420, 244, 550);
+        bowGradient.addColorStop(0, "#a96d80");
+        bowGradient.addColorStop(.5, "#d49a9a");
+        bowGradient.addColorStop(1, "#965e78");
+        ctx.strokeStyle = bowGradient;
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(181, 420);
+        ctx.quadraticCurveTo(253, 490, 181, 560);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,.7)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(181, 420);
+        ctx.quadraticCurveTo(244, 490, 181, 560);
+        ctx.stroke();
+
+        // Taut string.
+        ctx.strokeStyle = "#9b748a";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(181, 420);
+        ctx.lineTo(stringX, stringY);
+        ctx.lineTo(181, 560);
+        ctx.stroke();
+
+        if (!projectile && !revealed) {
+          const tailX = stringX + ux * 2;
+          const tailY = stringY + uy * 2;
+          drawArrow(tailX, tailY, angle, 100, charging ? "#80576e" : "#a06c7e");
+        }
+
+        if (charging) {
+          ctx.save();
+          ctx.globalAlpha = .35 + heldFor * .25;
+          ctx.strokeStyle = "#db79a0";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 8]);
+          ctx.beginPath();
+          ctx.moveTo(bow.x + ux * 28, bow.y + uy * 28);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#fff";
+          ctx.strokeStyle = "#df7ca2";
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, 12 + Math.sin(time * .015) * 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#e681a6";
+          heartPath(pointer.x, pointer.y + 1, 7);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawArrow(x, y, angle, length, color) {
+        const ux = Math.cos(angle);
+        const uy = Math.sin(angle);
+        const endX = x + ux * length;
+        const endY = y + uy * length;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#8a5a65";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        // Arrowhead.
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(endX + ux * 12, endY + uy * 12);
+        ctx.lineTo(endX - ux * 7 - uy * 6, endY - uy * 7 + ux * 6);
+        ctx.lineTo(endX - ux * 7 + uy * 6, endY - uy * 7 - ux * 6);
+        ctx.closePath();
+        ctx.fill();
+        // Feather fletching.
+        ctx.strokeStyle = "#e58ca9";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + ux * 8, y + uy * 8);
+        ctx.lineTo(x - ux * 11 + uy * 8, y - uy * 11 - ux * 8);
+        ctx.moveTo(x + ux * 8, y + uy * 8);
+        ctx.lineTo(x - ux * 11 - uy * 8, y - uy * 11 + ux * 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function shoot() {
+        const dx = pointer.x - bow.x;
+        const dy = pointer.y - bow.y;
+        const distance = Math.max(1, Math.hypot(dx, dy));
+        const ux = dx / distance;
+        const uy = dy / distance;
+        const heldFor = Math.min(1, (performance.now() - chargeStart) / 900);
+        const speed = 10.5 + heldFor * 4.5;
+        projectile = {
+          x: bow.x + ux * 24,
+          y: bow.y + uy * 24,
+          vx: ux * speed,
+          vy: uy * speed,
+          angle: Math.atan2(uy, ux),
+          age: 0
+        };
+        playArrowSound();
+      }
+
+      function updateProjectile(dt) {
+        if (!projectile) return;
+        const steps = Math.max(1, Math.ceil(dt / 16));
+        const step = dt / steps;
+        for (let i = 0; i < steps && projectile; i++) {
+          projectile.x += projectile.vx * step / 16;
+          projectile.y += projectile.vy * step / 16;
+          projectile.vy += .045 * step / 16;
+          projectile.age += step;
+          const headX = projectile.x + Math.cos(projectile.angle) * 85;
+          const headY = projectile.y + Math.sin(projectile.angle) * 85;
+          const hit = headX > envelope.x - 8 && headX < envelope.x + envelope.w + 8 &&
+                      headY > envelope.y - 3 && headY < envelope.y + envelope.h + 12;
+          if (hit) {
+            projectile = null;
+            embeddedArrow = true;
+            revealStart = performance.now();
+            hint.textContent = "A little message just for you… ♡";
+            return;
+          }
+          if (projectile.age > 2300 || projectile.x > W + 100 || projectile.x < -100 || projectile.y > H + 100 || projectile.y < -100) {
+            projectile = null;
+            missMessageUntil = performance.now() + 1700;
+            hint.textContent = "Almost! Aim for the big pink envelope and try again. ♡";
+          }
+        }
+      }
+
+      function drawProjectile() {
+        if (!projectile) return;
+        drawArrow(projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx), 85, "#80576e");
+      }
+
+      function drawEmbeddedArrow() {
+        if (!embeddedArrow) return;
+        ctx.save();
+        ctx.globalAlpha = .9;
+        drawArrow(568, 370, -0.7, 74, "#80576e");
+        ctx.restore();
+      }
+
+      function burstHearts() {
+        const colors = ["#f16f9f", "#ff9fba", "#d58bd0", "#ffc7d6", "#ffffff", "#e85c91"];
+        for (let i = 0; i < 76; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.2 + Math.random() * 7.6;
+          particles.push({
+            x: 500 + (Math.random() - .5) * 26,
+            y: 368 + (Math.random() - .5) * 18,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            size: 5 + Math.random() * 12,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1,
+            spin: (Math.random() - .5) * .14,
+            rotation: Math.random() * Math.PI
+          });
+        }
+      }
+
+      function updateParticles(dt) {
+        const frame = dt / 16;
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * frame;
+          p.y += p.vy * frame;
+          p.vy += .13 * frame;
+          p.vx *= Math.pow(.992, frame);
+          p.rotation += p.spin * frame;
+          p.life -= .0065 * frame;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function drawParticles() {
+        particles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          heartPath(0, 0, p.size);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function frame(time) {
+        const dt = lastFrame ? Math.min(34, time - lastFrame) : 16;
+        lastFrame = time;
+        drawBackground(time);
+        drawFloatingHearts(time);
+
+        if (revealStart) {
+          revealProgress = Math.min(1, (time - revealStart) / 1050);
+          revealProgress = easeOutCubic(revealProgress);
+          if (revealProgress >= .985 && !revealed) {
+            revealed = true;
+            choices.classList.add("visible");
+            hint.textContent = "My very important question for u…";
+          }
+        }
+
+        drawEnvelope(time, revealProgress);
+        drawBowAndAim(time);
+        updateProjectile(dt);
+        drawProjectile();
+        drawEmbeddedArrow();
+        updateParticles(dt);
+        drawParticles();
+
+        // A small caption on the floor of the scene.
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(157, 103, 132, .72)";
+        ctx.font = "700 12px Trebuchet MS, sans-serif";
+        ctx.letterSpacing = "2px";
+        if (!revealed && !projectile && !revealStart) {
+          ctx.fillText("HOLD  •  AIM  •  RELEASE", 460, 594);
+        } else if (accepted) {
+          ctx.fillText("A FOREVER KIND OF PROMISE  ♥", 460, 594);
+        } else if (revealed) {
+          ctx.fillText("PICK THE ANSWER THAT MAKES YOUR HEART HAPPY", 460, 594);
+        }
+        ctx.restore();
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      canvas.addEventListener("pointerdown", (event) => {
+        if (revealed || projectile || revealStart) return;
+        event.preventDefault();
+        audio();
+        pointer.x = getPoint(event).x;
+        pointer.y = getPoint(event).y;
+        charging = true;
+        chargeStart = performance.now();
+        try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+      });
+
+      canvas.addEventListener("pointermove", (event) => {
+        if (!charging) return;
+        event.preventDefault();
+        const point = getPoint(event);
+        pointer.x = point.x;
+        pointer.y = point.y;
+      });
+
+      function releaseAim(event) {
+        if (!charging) return;
+        if (event && event.type === "pointerup") {
+          const point = getPoint(event);
+          pointer.x = point.x;
+          pointer.y = point.y;
+        }
+        charging = false;
+        shoot();
+      }
+
+      canvas.addEventListener("pointerup", releaseAim);
+      canvas.addEventListener("pointercancel", () => { charging = false; });
+      canvas.addEventListener("lostpointercapture", () => { charging = false; });
+
+      yesButton.addEventListener("click", () => {
+        if (!revealed || accepted) return;
+        accepted = true;
+        choices.classList.remove("visible");
+        success.classList.add("visible");
+        hint.textContent = "You just made a little pixel cat very, very happy. ♡";
+        burstHearts();
+        playYesSound();
+      });
+
+      function evadeNo(event) {
+        if (event) event.preventDefault();
+        if (!revealed || accepted) return;
+        const now = performance.now();
+        if (now - lastNoMove > 180) {
+          playNoSound();
+          lastNoMove = now;
+        }
+        const maxX = Math.max(0, noZone.clientWidth - noButton.offsetWidth);
+        const maxY = Math.max(0, noZone.clientHeight - noButton.offsetHeight);
+        const currentX = parseFloat(noButton.style.left || "0");
+        const currentY = parseFloat(noButton.style.top || "5");
+        let nextX = Math.random() * maxX;
+        let nextY = Math.random() * maxY;
+        if (maxX > 45 && Math.abs(nextX - currentX) < 34) nextX = nextX < maxX / 2 ? maxX : 0;
+        if (maxY > 5 && Math.abs(nextY - currentY) < 8) nextY = nextY < maxY / 2 ? maxY : 0;
+        noButton.style.left = `${Math.round(nextX)}px`;
+        noButton.style.top = `${Math.round(nextY)}px`;
+      }
+
+      noButton.addEventListener("pointerenter", evadeNo);
+      noButton.addEventListener("pointerdown", evadeNo);
+      noButton.addEventListener("focus", evadeNo);
+      noButton.addEventListener("click", evadeNo);
+
+      // Keep the NO button inside its little escape area when the layout changes.
+      window.addEventListener("resize", () => {
+        const maxX = Math.max(0, noZone.clientWidth - noButton.offsetWidth);
+        const maxY = Math.max(0, noZone.clientHeight - noButton.offsetHeight);
+        noButton.style.left = `${Math.min(parseFloat(noButton.style.left || "0"), maxX)}px`;
+        noButton.style.top = `${Math.min(parseFloat(noButton.style.top || "5"), maxY)}px`;
+      });
+    })();
+  </script>
+</body>
+</html>
